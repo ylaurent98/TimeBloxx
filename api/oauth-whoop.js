@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { liveStoreReady, writeSecret } from "./_lib/live-store.js";
 
 const AUTH_URL = "https://api.prod.whoop.com/oauth/oauth2/auth";
 const TOKEN_URL = "https://api.prod.whoop.com/oauth/oauth2/token";
@@ -121,11 +122,23 @@ export default async function handler(req, res) {
       return;
     }
 
+    // mode=live connects Whoop for the public /live.html page: the tokens are kept on the server.
+    // It needs the LIVE_SETUP_KEY from the Vercel environment, so nobody else can swap in their own Whoop.
+    const live = req.query?.mode === "live";
+    if (live) {
+      const setupKey = process.env.LIVE_SETUP_KEY || "";
+      if (!setupKey || req.query?.key !== setupKey || !liveStoreReady()) {
+        res.status(403).send(!setupKey || !liveStoreReady()
+          ? "The live dashboard isn't set up yet: add LIVE_SETUP_KEY and SUPABASE_SERVICE_ROLE_KEY in Vercel."
+          : "Wrong setup key.");
+        return;
+      }
+    }
     const redirectUri = getWhoopRedirectUri(req);
     const scopes =
       process.env.WHOOP_OAUTH_SCOPES ||
       "offline read:profile read:recovery read:sleep read:cycles read:workout";
-    const state = randomBytes(16).toString("hex");
+    const state = (live ? "live." : "") + randomBytes(16).toString("hex");
 
     const authorizeUrl = new URL(AUTH_URL);
     authorizeUrl.searchParams.set("response_type", "code");
@@ -246,6 +259,20 @@ export default async function handler(req, res) {
           baseUrl,
           clearCookie,
         );
+        return;
+      }
+
+      if (givenState.startsWith("live.")) {
+        await writeSecret("whoop", {
+          accessToken,
+          refreshToken: typeof tokenPayload?.refresh_token === "string" ? tokenPayload.refresh_token : null,
+          expiresAt: toExpiresAt(tokenPayload?.expires_in),
+          scope: typeof tokenPayload?.scope === "string" ? tokenPayload.scope : null,
+        });
+        res.statusCode = 302;
+        res.setHeader("Set-Cookie", clearCookie);
+        res.setHeader("Location", "/live.html?connected=1");
+        res.end();
         return;
       }
 

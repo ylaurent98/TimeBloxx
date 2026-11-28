@@ -1,4 +1,4 @@
-const decodeXml = (value) =>
+export const decodeXml = (value) =>
   String(value ?? "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&lt;/g, "<")
@@ -15,7 +15,7 @@ const firstMatch = (content, pattern) => {
   return decodeXml(match[1] ?? "");
 };
 
-const parseRssItems = (xmlText) => {
+export const parseRssItems = (xmlText) => {
   const itemBlocks = [...xmlText.matchAll(/<item\b[\s\S]*?<\/item>/gi)].map(
     (match) => match[0],
   );

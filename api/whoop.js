@@ -1,7 +1,7 @@
 const WHOOP_BASE_URL = "https://api.prod.whoop.com/developer/v2";
 const WHOOP_TOKEN_URL = "https://api.prod.whoop.com/oauth/oauth2/token";
 
-const asIsoRange = (dateKey, boundary) => {
+export const asIsoRange = (dateKey, boundary) => {
   const suffix = boundary === "start" ? "T00:00:00.000Z" : "T23:59:59.999Z";
   return `${dateKey}${suffix}`;
 };
@@ -88,7 +88,7 @@ const toNumberFromPaths = (source, paths) => numberOrNull(valueFromPaths(source,
 const toDateKeyFromPaths = (source, paths) =>
   toDateKey(valueFromPaths(source, paths));
 
-const fetchWhoopCollection = async (token, path, query) => {
+export const fetchWhoopCollection = async (token, path, query) => {
   const collected = [];
   let nextToken = null;
 
@@ -133,7 +133,7 @@ const fetchWhoopCollection = async (token, path, query) => {
   return collected;
 };
 
-const buildWeeklyMetrics = ({ recoveries, sleeps, cycles, startDate, endDate }) => {
+export const buildWeeklyMetrics = ({ recoveries, sleeps, cycles, startDate, endDate }) => {
   const byDate = new Map();
 
   enumerateDateKeys(startDate, endDate).forEach((dateKey) => {
@@ -265,7 +265,7 @@ const toExpiresAt = (expiresInSec) => {
   return new Date(Date.now() + seconds * 1000).toISOString();
 };
 
-const refreshWhoopAccessToken = async (refreshToken) => {
+export const refreshWhoopAccessToken = async (refreshToken) => {
   const clientId = process.env.WHOOP_OAUTH_CLIENT_ID || process.env.WHOOP_CLIENT_ID;
   const clientSecret =
     process.env.WHOOP_OAUTH_CLIENT_SECRET || process.env.WHOOP_CLIENT_SECRET;

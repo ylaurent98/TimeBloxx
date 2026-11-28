@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TimeBloxx Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#EEF2F5; --surface:#FFFFFF; --ink:#15202B; --muted:#5A6876; --line:#D9E1E7; --accent:#2B59D9;
+  --good:#16A34A; --mid:#D99A00; --low:#DC2626; --sleep:#7655D3; --strain:#1F6FC9; --hrv:#0E8A8C; --care:#B5609F;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --f-body:"Inter","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0E1317; --surface:#161E25; --ink:#E5EBF0; --muted:#94A2AF; --line:#25313B; --accent:#7EA0FF;
+  --good:#4ADE80; --mid:#F5C451; --low:#F87171; --sleep:#A68BF2; --strain:#6FB0FF; --hrv:#3EC2C4; --care:#DD8CC8; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.15}
+h1{font-size:clamp(26px,5vw,38px)}
+h2{font-size:20px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+a{color:var(--accent)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px var(--f-body);padding:7px 11px;border-radius:9px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+input{font:14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.quote{background:linear-gradient(135deg,color-mix(in srgb,var(--care) 14%,var(--surface)),color-mix(in srgb,var(--mid) 12%,var(--surface)))}
+.quote blockquote{margin:10px 0 4px;font:500 clamp(20px,3vw,28px)/1.3 var(--f-display)}
+.quote p{color:var(--muted);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile .v{font:700 30px/1.1 var(--f-display)}
+.tile .v small{font-size:14px;color:var(--muted);font-weight:500}
+.tile .d{font-size:12.5px;color:var(--muted)}
+.ringtile{flex-direction:row;align-items:center;gap:12px}
+.ring{width:84px;height:84px;flex:none}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
+.chart h3{font-size:13px;font-family:var(--f-body);font-weight:600;color:var(--muted);display:flex;justify-content:space-between}
+.chart svg{width:100%;height:90px;display:block;margin-top:6px}
+.chart .days{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-family:var(--f-mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 12px var(--f-body);padding:4px 10px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.item a{color:var(--ink);font-weight:600;text-decoration:none}
+.item a:hover{color:var(--accent);text-decoration:underline}
+.item .src{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.item p{font-size:13px;color:var(--muted)}
+.note{padding:12px;border-radius:10px;background:var(--bg);color:var(--muted);font-size:14px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="row between">
+    <div><div class="eyebrow" id="today">Today</div><h1 id="hello">Hello</h1></div>
+    <a class="btn" href="https://claude.ai/artifact/BpmNdATbRwAsGEsjNmhKWs" target="_blank" rel="noopener">Week Blueprint ↗</a>
+  </header>
+
+  <section class="panel quote" aria-label="Quote of the day">
+    <div class="eyebrow">Quote of the day</div>
+    <blockquote id="qText">…</blockquote>
+    <p id="qBy"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="whoopH">
+    <div class="row between"><div><div class="eyebrow" id="whoopWhen">Whoop</div><h2 id="whoopH">Body</h2></div></div>
+    <div id="whoop"><p class="note">Loading Whoop…</p></div>
+    <form id="connect" class="row note" hidden>
+      <span>Owner only: connect your Whoop with the setup key from Vercel.</span>
+      <input id="key" type="password" placeholder="Setup key" aria-label="Setup key" autocomplete="off">
+      <button class="btn" type="submit">Connect Whoop</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="newsH">
+    <div class="row between"><div><div class="eyebrow" id="newsWhen">News</div><h2 id="newsH">News for you</h2></div><div class="chips" id="chips"></div></div>
+    <div class="news" id="news"><p class="note">Loading news…</p></div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe = u => /^https:\/\/\S+$/i.test(String(u || "")) ? String(u) : null;
+const now = new Date();
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+$("today").textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MON[now.getMonth()]}`;
+$("hello").textContent = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
+const ago = iso => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m/60)} h ago`; };
+const shortDay = k => { const d = new Date(k + "T12:00:00Z"); return DAYS[d.getUTCDay()].slice(0,1); };
+
+// quote of the day: the same quote all day, a new one tomorrow
+fetch("/live-quotes.json").then(r => r.json()).then(qs => {
+  if (!Array.isArray(qs) || !qs.length) return;
+  const q = qs[Math.floor(Date.now() / 86400000) % qs.length];
+  $("qText").textContent = `“${q.text}”`; $("qBy").textContent = q.by ? `— ${q.by}` : "";
+}).catch(() => { $("qText").textContent = ""; });
+
+// Whoop
+const zone = v => v == null ? "var(--muted)" : v >= 67 ? "var(--good)" : v >= 34 ? "var(--mid)" : "var(--low)";
+function ring(v){
+  const r = 36, c = 2 * Math.PI * r, f = v == null ? 0 : Math.max(0, Math.min(100, v)) / 100;
+  return `<svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/>
+    <circle cx="42" cy="42" r="${r}" fill="none" stroke="${zone(v)}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 42 42)"/></svg>`;
+}
+function bars(metrics, key, color, max){
+  const vals = metrics.map(m => m[key]); const hi = max || Math.max(1, ...vals.filter(v => v != null));
+  const w = 100 / metrics.length;
+  return `<svg viewBox="0 0 100 60" preserveAspectRatio="none" role="img" aria-label="Last ${metrics.length} days">${metrics.map((m, i) => {
+    const v = m[key]; if (v == null) return `<rect x="${i*w + w*.2}" y="57" width="${w*.6}" height="3" fill="var(--line)"/>`;
+    const h = Math.max(2, v / hi * 56); return `<rect x="${i*w + w*.15}" y="${60-h}" width="${w*.7}" height="${h}" rx="1" fill="${typeof color === "function" ? color(v) : color}"><title>${m.dateKey}: ${v}</title></rect>`;
+  }).join("")}</svg><div class="days">${metrics.map(m => `<span>${shortDay(m.dateKey)}</span>`).join("")}</div>`;
+}
+const avg = (ms, k) => { const v = ms.map(m => m[k]).filter(x => x != null); return v.length ? v.reduce((a,b) => a+b, 0) / v.length : null; };
+const fmt = (v, d = 0) => v == null ? "—" : (Math.round(v * 10**d) / 10**d).toString();
+async function loadWhoop(){
+  try {
+    const r = await fetch("/api/live?action=whoop"); const j = await r.json();
+    if (!r.ok) {
+      $("whoop").innerHTML = `<p class="note">${j.error === "not_connected" ? "Whoop isn't connected yet." : j.error === "setup" ? "The server isn't set up for Whoop yet." : "Couldn't load Whoop right now: " + esc(j.message || r.status)}</p>`;
+      if (j.error === "not_connected" || j.error === "upstream") $("connect").hidden = false;
+      return;
+    }
+    const ms = j.metrics || [];
+    const latest = [...ms].reverse().find(m => m.recoveryScore != null) || ms[ms.length-1] || {};
+    const week = ms.slice(-7);
+    $("whoopWhen").textContent = `Whoop · updated ${ago(j.updatedAt)}`;
+    $("whoop").innerHTML = `<div class="tiles">
+        <div class="tile ringtile">${ring(latest.recoveryScore)}<div><div class="v" style="color:${zone(latest.recoveryScore)}">${fmt(latest.recoveryScore)}<small>%</small></div><div class="d">Recovery · 7-day avg ${fmt(avg(week,"recoveryScore"))}%</div></div></div>
+        <div class="tile"><span class="eyebrow">Sleep</span><div class="v">${fmt(latest.sleepHours,1)}<small> h</small></div><div class="d">${latest.sleepPerformance != null ? fmt(latest.sleepPerformance) + "% performance" : "—"}</div></div>
+        <div class="tile"><span class="eyebrow">Strain</span><div class="v">${fmt(latest.strain,1)}</div><div class="d">7-day avg ${fmt(avg(week,"strain"),1)}</div></div>
+        <div class="tile"><span class="eyebrow">HRV</span><div class="v">${fmt(latest.hrv)}<small> ms</small></div><div class="d">7-day avg ${fmt(avg(week,"hrv"))} ms</div></div>
+        <div class="tile"><span class="eyebrow">Resting HR</span><div class="v">${fmt(latest.restingHeartRate)}<small> bpm</small></div><div class="d">7-day avg ${fmt(avg(week,"restingHeartRate"))}</div></div>
+      </div>
+      <div class="charts">
+        <div class="chart"><h3><span>Recovery</span><span>14 days</span></h3>${bars(ms, "recoveryScore", zone, 100)}</div>
+        <div class="chart"><h3><span>Sleep (hours)</span><span>14 days</span></h3>${bars(ms, "sleepHours", "var(--sleep)")}</div>
+        <div class="chart"><h3><span>Strain</span><span>14 days</span></h3>${bars(ms, "strain", "var(--strain)", 21)}</div>
+        <div class="chart"><h3><span>HRV (ms)</span><span>14 days</span></h3>${bars(ms, "hrv", "var(--hrv)")}</div>
+      </div>`;
+  } catch (e) { $("whoop").innerHTML = `<p class="note">Couldn't load Whoop right now.</p>`; }
+}
+$("connect").addEventListener("submit", e => { e.preventDefault(); const k = $("key").value.trim(); if (k) location.href = `/api/oauth-whoop?action=start&mode=live&key=${encodeURIComponent(k)}`; });
+if (new URLSearchParams(location.search).get("connected")) history.replaceState(null, "", "/live.html");
+
+// News
+let items = [], filter = "all";
+function renderNews(){
+  const sources = [...new Set(items.map(i => i.source))];
+  $("chips").innerHTML = ["all", ...sources].map(s => `<button class="chip" data-s="${esc(s)}" aria-pressed="${filter===s}">${s === "all" ? "All" : esc(s)}</button>`).join("");
+  const shown = items.filter(i => filter === "all" || i.source === filter).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+  $("news").innerHTML = shown.length ? shown.map(i => `<article class="item"><span class="src">${esc(i.source)}${i.date ? " · " + new Date(i.date).getDate() + " " + MON[new Date(i.date).getMonth()] : ""}</span>
+      <a href="${esc(safe(i.link))}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>${i.summary ? `<p>${esc(i.summary)}</p>` : ""}</article>`).join("")
+    : `<p class="note">No news right now.</p>`;
+}
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; filter = b.dataset.s; renderNews(); });
+async function loadNews(){
+  try {
+    const r = await fetch("/api/live?action=news"); const j = await r.json();
+    if (!r.ok) throw new Error();
+    items = (j.items || []).filter(i => safe(i.link));
+    $("newsWhen").textContent = `News · updated ${ago(j.updatedAt)}${j.failed?.length ? ` · couldn't reach ${j.failed.join(", ")}` : ""}`;
+    renderNews();
+  } catch (e) { $("news").innerHTML = `<p class="note">Couldn't load news right now.</p>`; }
+}
+loadWhoop(); loadNews();
+</script>
+</body>
+</html>
