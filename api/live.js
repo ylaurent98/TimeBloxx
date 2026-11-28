@@ -15,8 +15,13 @@ const cache = (res, seconds) => res.setHeader("Cache-Control", `public, s-maxage
 
 const stripHtml = (s) => decodeXml(s).replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
 
-async function news(res) {
-  const results = await Promise.allSettled(FEEDS.map(async (feed) => {
+// POST {feeds:[{name,url}]} uses your own list (up to 20 https feeds); GET uses the defaults above
+async function news(req, res) {
+  const custom = req.method === "POST" && Array.isArray(req.body?.feeds)
+    ? req.body.feeds.filter((f) => f && typeof f.name === "string" && /^https:\/\//i.test(String(f.url || ""))).slice(0, 20)
+    : null;
+  const list = custom && custom.length ? custom : FEEDS;
+  const results = await Promise.allSettled(list.map(async (feed) => {
     const r = await fetch(feed.url, {
       headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml", "User-Agent": "TimeBloxx live dashboard" },
       signal: AbortSignal.timeout(8000),
@@ -39,7 +44,7 @@ async function news(res) {
     });
   }));
   const items = results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter((i) => i.link);
-  const failed = results.map((r, i) => (r.status === "rejected" ? FEEDS[i].name : null)).filter(Boolean);
+  const failed = results.map((r, i) => (r.status === "rejected" ? list[i].name : null)).filter(Boolean);
   cache(res, 1800);
   res.status(200).json({ items, failed, updatedAt: new Date().toISOString() });
 }
@@ -47,7 +52,7 @@ async function news(res) {
 export default async function handler(req, res) {
   const action = req.query?.action;
   try {
-    if (action === "news") return await news(res);
+    if (action === "news") return await news(req, res);
     res.status(400).json({ error: "Unsupported action" });
   } catch (error) {
     res.setHeader("Cache-Control", "no-store");
