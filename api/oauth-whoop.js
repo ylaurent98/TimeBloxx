@@ -1,5 +1,18 @@
 import { randomBytes } from "node:crypto";
-import { liveStoreReady, writeSecret } from "./_lib/live-store.js";
+
+// The page Week Blueprint users see after signing in to Whoop: one code to copy back into Week Blueprint.
+const codePage = (refreshToken) => {
+  const code = JSON.stringify(refreshToken).replace(/</g, "\\u003c");
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Whoop connected</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#FFD5B8;color:#4A1A5E}
+main{max-width:520px;padding:24px;text-align:center}textarea{width:100%;height:90px;font:13px ui-monospace,monospace;border:3px solid #4A1A5E;border-radius:10px;padding:8px;background:#FFF4E0;color:#4A1A5E}
+button{margin-top:10px;padding:10px 16px;border-radius:10px;border:3px solid #4A1A5E;background:#00A896;color:#0F2B2A;font-weight:700;cursor:pointer}</style></head>
+<body><main>${refreshToken ? `<h1>Whoop connected</h1><p>Copy this code, go back to Week Blueprint and paste it into “Connect Whoop” on the Home tab.</p>
+<textarea id="c" readonly></textarea><br><button id="b">Copy code</button><p id="m" style="font-size:14px"></p>` : `<h1>Something went wrong</h1><p>Whoop didn't return a code. Please try connecting again.</p>`}</main>
+<script>var c=${code};var t=document.getElementById("c");if(t){t.value=c;t.select();document.getElementById("b").onclick=function(){t.select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){document.getElementById("m").textContent="Copied. You can close this tab."},function(){document.execCommand("copy");document.getElementById("m").textContent="Copied. You can close this tab."})}}</script>
+</body></html>`;
+};
 
 const AUTH_URL = "https://api.prod.whoop.com/oauth/oauth2/auth";
 const TOKEN_URL = "https://api.prod.whoop.com/oauth/oauth2/token";
@@ -122,18 +135,9 @@ export default async function handler(req, res) {
       return;
     }
 
-    // mode=live connects Whoop for the public /live.html page: the tokens are kept on the server.
-    // It needs the LIVE_SETUP_KEY from the Vercel environment, so nobody else can swap in their own Whoop.
-    const live = req.query?.mode === "live";
-    if (live) {
-      const setupKey = process.env.LIVE_SETUP_KEY || "";
-      if (!setupKey || req.query?.key !== setupKey || !liveStoreReady()) {
-        res.status(403).send(!setupKey || !liveStoreReady()
-          ? "The live dashboard isn't set up yet: add LIVE_SETUP_KEY and SUPABASE_SERVICE_ROLE_KEY in Vercel."
-          : "Wrong setup key.");
-        return;
-      }
-    }
+    // mode=code connects Whoop for Week Blueprint (claude.ai): instead of handing the tokens to a popup opener,
+    // the callback shows a connection code to paste into Week Blueprint. Nothing is stored on this server.
+    const live = req.query?.mode === "code";
     const redirectUri = getWhoopRedirectUri(req);
     const scopes =
       process.env.WHOOP_OAUTH_SCOPES ||
@@ -263,16 +267,12 @@ export default async function handler(req, res) {
       }
 
       if (givenState.startsWith("live.")) {
-        await writeSecret("whoop", {
-          accessToken,
-          refreshToken: typeof tokenPayload?.refresh_token === "string" ? tokenPayload.refresh_token : null,
-          expiresAt: toExpiresAt(tokenPayload?.expires_in),
-          scope: typeof tokenPayload?.scope === "string" ? tokenPayload.scope : null,
-        });
-        res.statusCode = 302;
+        const refresh = typeof tokenPayload?.refresh_token === "string" ? tokenPayload.refresh_token : "";
+        res.statusCode = refresh ? 200 : 400;
         res.setHeader("Set-Cookie", clearCookie);
-        res.setHeader("Location", "/live.html?connected=1");
-        res.end();
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(codePage(refresh));
         return;
       }
 
